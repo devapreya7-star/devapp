@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6d5dfc">
+<title>DEVAPP - Tatabahasa BM</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#f7f8ff;--card:#fff;--text:#182044;--muted:#68708a;--pri:#6d5dfc;--pink:#ff75b7;--green:#19b99a;--red:#ff4f73;--line:#e6e8f5;--shadow:0 12px 34px rgba(24,32,68,.13)}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at top left,#dedbff,transparent 420px),radial-gradient(circle at bottom right,#ffd8ea,transparent 420px),var(--bg);color:var(--text)}
+.dark{--bg:#10162c;--card:#1a2244;--text:#f8f9ff;--muted:#bdc5de;--line:#30395f}
+header,main,footer{max-width:1120px;margin:auto;padding:16px}header{display:flex;gap:12px;align-items:center}h1{color:var(--pri);font-size:42px;margin:0}header p{margin:0;color:var(--muted);font-weight:700}.topbtn{margin-left:auto}
+button,input,select{font:inherit}button{border:0;border-radius:16px;background:var(--pri);color:white;padding:12px 16px;font-weight:800;cursor:pointer}.ghost{background:transparent;color:var(--pri);border:2px solid #b9b2ff}.green{background:var(--green)}.red{background:var(--red)}.pink{background:var(--pink)}.small{padding:8px 10px;border-radius:11px;font-size:14px}.back{display:none}.show{display:inline-block}
+.hero{background:linear-gradient(135deg,var(--pri),#8d79ff,var(--pink));color:white;border-radius:30px;padding:26px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"✨";position:absolute;right:25px;top:5px;font-size:80px;opacity:.25}.hero h2{font-size:34px;margin:0 0 8px}.hero p{font-weight:700;max-width:760px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:var(--shadow)}.menu{min-height:190px;display:flex;flex-direction:column;justify-content:space-between}.icon{font-size:46px}.muted{color:var(--muted)}label{font-weight:800}input,select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--text)}.form{display:grid;gap:11px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.space{justify-content:space-between}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tab{background:var(--card);color:var(--text);border:1px solid var(--line)}.tab.on{background:var(--pri);color:white}.badge{display:inline-block;border-radius:999px;background:#eeeaff;color:var(--pri);font-weight:900;padding:6px 10px}.ok{background:#dcfff5;color:#008a70}.warn{background:#fff0c9;color:#9a6100}.bar{height:18px;background:#e8e5ff;border-radius:999px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,var(--green),var(--pri),var(--pink))}.maprow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:12px;margin:9px 0}.dot{min-width:42px;text-align:center;border-radius:12px;background:#eef0fa;padding:7px;font-weight:900}.dot.done{background:var(--green);color:white}.q{border:1px dashed #b7b0ff;border-radius:18px;padding:14px;margin:12px 0}.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);margin:7px 0}.opt.correct{background:#dcfff5;border-color:var(--green)}.opt.wrong{background:#ffe3e9;border-color:var(--red)}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left}th{background:#eeeaff;color:#241f65}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:16px}.notice{background:#e6fff8;border:1px solid #aaf4df;border-radius:16px;padding:12px}.dark .notice{background:#12372f}.cert{background:white;color:#182044;border:10px solid var(--pri);border-radius:20px;text-align:center;padding:30px}.cert h2{color:var(--pri);font-size:34px}.cert .name{color:var(--pink);font-size:30px;font-weight:900}footer{color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}.maprow{grid-template-columns:1fr}.hero h2{font-size:28px}h1{font-size:34px}button{width:auto}.menu{min-height:160px}}
+@media(max-width:520px){header,main,footer{padding:12px}.hero,.card{border-radius:20px}.tabs{flex-wrap:nowrap;overflow:auto}.tab{white-space:nowrap}.row button{flex:1}.topbtn{margin-left:0}header{flex-wrap:wrap}.hero:after{font-size:48px}}
+@media print{header,footer,.noPrint,button{display:none!important}.cert{border-color:#111}}
+</style>
+</head>
+<body>
+<header>
+<button id="back" class="ghost back">←</button>
+<div><h1>DEVAPP</h1><p>Aplikasi Pengukuhan Tatabahasa BM Tahun 1, 2 & 3</p></div>
+<button class="ghost topbtn" onclick="toggleDark()">🌙</button>
+</header>
+<main id="app"></main>
+<footer><span>© DEVAPP</span><span>Portal Murid • Guru • Ibu Bapa</span></footer>
+<script>
+const PASS_GURU="7169";
+const KEY="DEVAPP_FREE_DATA";
+let stack=[];
+let user=null;
+const topics={
+"1":["Kata Nama Am","Kata Nama Khas","Kata Ganti Nama","Penjodoh Bilangan","Kata Kerja","Kata Adjektif","Kata Hubung","Kata Sendi Nama","Kata Arah","Ayat Penyata","Ayat Tanya"],
+"2":["Kata Nama","Kata Kerja Aktif","Kata Kerja Pasif","Kata Adjektif","Kata Hubung","Kata Sendi Nama","Kata Tanya","Kata Perintah","Kata Seru","Kata Berimbuhan","Kata Majmuk","Kata Ganda","Ayat Penyata","Ayat Tanya"],
+"3":["Kata Nama Am","Kata Nama Khas","Kata Ganti Nama","Penjodoh Bilangan","Kata Kerja Transitif","Kata Kerja Tak Transitif","Kata Kerja Pasif","Kata Adjektif","Kata Hubung","Kata Sendi Nama","Kata Tanya","Kata Perintah","Kata Seru","Kata Nafi","Imbuhan Awalan","Imbuhan Akhiran","Kata Majmuk","Kata Ganda Penuh","Kata Ganda Separa","Kata Ganda Berentak","Ayat Seruan","Ayat Perintah","Ayat Tanya","Ayat Tunggal"]
+};
+const notes={
+"Kata Nama Am":["Kata nama am ialah nama umum bagi orang, haiwan, benda atau tempat.","Contoh: guru, kucing, buku, sekolah."],
+"Kata Nama Khas":["Kata nama khas ialah nama khusus dan bermula dengan huruf besar.","Contoh: Deva, Malaysia, Kuala Lumpur."],
+"Kata Ganti Nama":["Kata ganti nama menggantikan nama orang.","Contoh: saya, awak, dia, kami, mereka."],
+"Penjodoh Bilangan":["Penjodoh bilangan digunakan bersama bilangan.","Contoh: sebatang pensel, seekor kucing, sebuah rumah."],
+"Kata Kerja":["Kata kerja menunjukkan perbuatan.","Contoh: makan, minum, baca, tulis."],
+"Kata Kerja Aktif":["Kata kerja aktif menunjukkan subjek melakukan perbuatan.","Contoh: Ibu memasak nasi."],
+"Kata Kerja Pasif":["Kata kerja pasif menunjukkan sesuatu menerima perbuatan.","Contoh: Nasi dimasak oleh ibu."],
+"Kata Kerja Transitif":["Kata kerja transitif memerlukan objek.","Contoh: Kakak membaca buku."],
+"Kata Kerja Tak Transitif":["Kata kerja tak transitif tidak memerlukan objek.","Contoh: Adik tidur."],
+"Kata Adjektif":["Kata adjektif menerangkan sifat atau keadaan.","Contoh: cantik, besar, rajin, panas."],
+"Kata Hubung":["Kata hubung menyambungkan perkataan atau ayat.","Contoh: dan, atau, tetapi, kerana."],
+"Kata Sendi Nama":["Kata sendi nama hadir di hadapan frasa nama.","Contoh: di sekolah, ke pasar, dari rumah."],
+"Kata Arah":["Kata arah menunjukkan kedudukan atau arah.","Contoh: atas, bawah, tepi, belakang."],
+"Kata Tanya":["Kata tanya digunakan untuk bertanya.","Contoh: apa, siapa, bila, di mana."],
+"Kata Perintah":["Kata perintah digunakan untuk arahan, larangan, silaan atau permintaan.","Contoh: sila, tolong, jangan."],
+"Kata Seru":["Kata seru menunjukkan perasaan.","Contoh: Wah, Aduh, Amboi, Eh."],
+"Kata Nafi":["Kata nafi digunakan untuk menafikan sesuatu.","Contoh: bukan, tidak."],
+"Kata Berimbuhan":["Kata berimbuhan ialah kata dasar yang menerima imbuhan.","Contoh: baca menjadi membaca."],
+"Imbuhan Awalan":["Imbuhan awalan diletakkan di hadapan kata dasar.","Contoh: berlari, membaca, tertidur."],
+"Imbuhan Akhiran":["Imbuhan akhiran diletakkan di belakang kata dasar.","Contoh: makanan, lukisan, bacaan."],
+"Kata Majmuk":["Kata majmuk ialah gabungan dua kata yang membawa satu makna.","Contoh: jam tangan, kereta api, beg sekolah."],
+"Kata Ganda":["Kata ganda ialah perkataan yang diulang.","Contoh: buku-buku, kanak-kanak."],
+"Kata Ganda Penuh":["Kata ganda penuh mengulang seluruh kata.","Contoh: rumah-rumah, buku-buku."],
+"Kata Ganda Separa":["Kata ganda separa mengulang sebahagian kata.","Contoh: jejari, dedaun, lelaki."],
+"Kata Ganda Berentak":["Kata ganda berentak mempunyai bunyi berirama.","Contoh: lauk-pauk, kuih-muih."],
+"Ayat Penyata":["Ayat penyata menyatakan sesuatu maklumat.","Contoh: Ali membaca buku."],
+"Ayat Tanya":["Ayat tanya digunakan untuk bertanya.","Contoh: Siapakah nama kamu?"],
+"Ayat Seruan":["Ayat seruan menunjukkan perasaan dan berakhir dengan tanda seru.","Contoh: Wah, cantiknya bunga itu!"],
+"Ayat Perintah":["Ayat perintah digunakan untuk memberi arahan atau permintaan.","Contoh: Tolong tutup pintu."],
+"Ayat Tunggal":["Ayat tunggal mempunyai satu subjek dan satu predikat.","Contoh: Murid itu rajin."]
+};
+function defaultData(){return{students:[],progress:{},dark:false}}
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||defaultData();
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function id(){return Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]))}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/gi,"-")}
+function go(fn){stack.push(app.innerHTML);fn();back.classList.add("show")}
+back.onclick=()=>{if(stack.length){app.innerHTML=stack.pop()} if(!stack.length)back.classList.remove("show")}
+function toggleDark(){document.body.classList.toggle("dark");db.dark=document.body.classList.contains("dark");save()}
+if(db.dark)document.body.classList.add("dark");
+function home(){
+stack=[];back.classList.remove("show");
+app.innerHTML=`<section class="hero"><h2>Selamat Datang ke DEVAPP</h2><p>Belajar Tatabahasa Bahasa Melayu dengan nota cantik, latihan Easy, Medium, Hard, progress map dan badge.</p></section>
+<section class="grid g3" style="margin-top:16px">
+${menu("👧👦","Portal Murid","Belajar nota, jawab latihan dan kumpul bintang.","loginMurid()")}
+${menu("👩‍🏫","Portal Guru","Tambah murid, lihat progress dan download laporan.","loginGuru()")}
+${menu("👨‍👩‍👧","Portal Ibu Bapa","Lihat progress anak menggunakan password murid.","loginParent()")}
+</section><p class="notice" style="margin-top:16px"><b>Demo:</b> Portal Guru password ialah <b>7169</b>. Guru boleh tambah murid dan jana password murid.</p>`;
+}
+function menu(ic,t,d,act){return`<div class="card menu"><div><div class="icon">${ic}</div><h2>${t}</h2><p class="muted">${d}</p></div><button onclick="go(${act})">Masuk</button></div>`}
+function loginGuru(){app.innerHTML=`<section class="card"><h2>Portal Guru</h2><div class="form"><label>Password Guru</label><input id="gp" type="password" placeholder="Password"><button onclick="checkGuru()">Log Masuk</button></div></section>`}
+function checkGuru(){if(gp.value!==PASS_GURU)return alert("Password guru salah.");go(guru)}
+function loginMurid(){loginUser("murid")}
+function loginParent(){loginUser("parent")}
+function loginUser(type){
+app.innerHTML=`<section class="card"><h2>${type=="murid"?"Portal Murid":"Portal Ibu Bapa"}</h2><div class="form">
+<label>Tahun</label><select id="ly" onchange="fillClass('${type}')"><option>1</option><option>2</option><option>3</option></select>
+<label>Kelas</label><select id="lc" onchange="fillName('${type}')"></select>
+<label>Nama Murid</label><select id="ln"></select>
+<label>Password Murid</label><input id="lp" type="password">
+<button onclick="checkUser('${type}')">Log Masuk</button></div></section>`;
+fillClass(type);
+}
+function fillClass(){let y=ly.value;let cs=[...new Set(db.students.filter(s=>s.year==y).map(s=>s.className))];lc.innerHTML=cs.length?cs.map(c=>`<option>${esc(c)}</option>`).join(""):`<option value="">Tiada kelas</option>`;fillName()}
+function fillName(){let ns=db.students.filter(s=>s.year==ly.value&&s.className==lc.value);ln.innerHTML=ns.length?ns.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join(""):`<option value="">Tiada murid</option>`}
+function checkUser(type){let s=db.students.find(x=>x.id==ln.value);if(!s)return alert("Nama murid belum ada.");if(lp.value.toUpperCase()!=s.pass.toUpperCase())return alert("Password salah.");user=s;go(type=="murid"?murid:parent)}
+function guru(){
+app.innerHTML=`<section class="hero"><h2>Dashboard Guru</h2><p>Urus murid, password, progress dan laporan.</p></section>
+<div class="tabs"><button class="tab on" onclick="gtab('murid',this)">Murid</button><button class="tab" onclick="gtab('progress',this)">Progress</button><button class="tab" onclick="gtab('laporan',this)">Laporan</button></div>
+<section id="panel"></section>`;gtab("murid")}
+function tabOn(b){document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));if(b)b.classList.add("on")}
+function gtab(t,b){tabOn(b);if(t=="murid")panel.innerHTML=`<section class="grid g2"><div class="card"><h2>Tambah Murid</h2><div class="form"><label>Nama</label><input id="sn"><label>Tahun</label><select id="sy"><option>1</option><option>2</option><option>3</option></select><label>Kelas</label><input id="sc" placeholder="Contoh: 3 Vivekananthaar"><button onclick="addStudent()">Tambah + Jana Password</button></div></div><div class="card"><h2>Ringkasan</h2>${stat("👧👦",db.students.length,"Jumlah Murid")}${stat("⭐",allStars(),"Jumlah Bintang")}<div class="row"><button class="green" onclick="demo()">Tambah Data Demo</button><button class="ghost" onclick="csv()">Download CSV</button></div></div></section><section class="card" style="margin-top:16px"><h2>Senarai Murid</h2>${studentTable()}</section>`;
+if(t=="progress")panel.innerHTML=`<section class="card"><h2>Progress Murid</h2>${progressTable()}<br><button onclick="csv()">Download CSV</button></section>`;
+if(t=="laporan")panel.innerHTML=`<section class="grid g3">${stat("🥇",topName(),"Murid Terbaik")}${stat("⚠️",notDone(),"Belum 100%")}${stat("📥","CSV","Export")}</section><section class="card" style="margin-top:16px"><h2>Laporan Kelas</h2>${classReport()}<button onclick="window.print()">Cetak</button></section>`}
+function stat(ic,n,t){return`<div class="card" style="box-shadow:none;margin:8px 0"><div class="row"><span style="font-size:34px">${ic}</span><div><b style="font-size:26px">${n}</b><div class="muted">${t}</div></div></div></div>`}
+function makePass(name){let a=(name.replace(/[^a-z]/ig,"").toUpperCase()+"XX").slice(0,2),p;do{p=a+Math.floor(10+Math.random()*90)}while(db.students.some(s=>s.pass==p));return p}
+function addStudent(){if(!sn.value||!sc.value)return alert("Isi nama dan kelas.");let s={id:id(),name:sn.value.trim(),year:sy.value,className:sc.value.trim(),pass:makePass(sn.value)};db.students.push(s);db.progress[s.id]={};save();alert("Murid ditambah. Password: "+s.pass);guru()}
+function demo(){[["Deva","1","1 Avvaiyaar"],["Priya","1","1 Avvaiyaar"],["Chitra","2","2 Vallalaar"],["Dewi","2","2 Vallalaar"],["Tamil","3","3 Vivekananthaar"],["Mullai","3","3 Vivekananthaar"]].forEach(x=>{if(!db.students.some(s=>s.name==x[0]))db.students.push({id:id(),name:x[0],year:x[1],className:x[2],pass:makePass(x[0])})});save();guru()}
+function delStudent(i){if(confirm("Padam murid?")){db.students=db.students.filter(s=>s.id!=i);delete db.progress[i];save();guru()}}
+function resetPass(i){let s=db.students.find(x=>x.id==i);s.pass=makePass(s.name);save();alert("Password baru: "+s.pass);guru()}
+function studentTable(){if(!db.students.length)return"<p class='muted'>Belum ada murid.</p>";return`<div class="tablewrap"><table><tr><th>Nama</th><th>Tahun</th><th>Kelas</th><th>Password</th><th>Progress</th><th>Tindakan</th></tr>${db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.year}</td><td>${esc(s.className)}</td><td><span class="badge">${s.pass}</span></td><td>${percent(s)}%</td><td><button class="small ghost" onclick="resetPass('${s.id}')">Reset</button> <button class="small red" onclick="delStudent('${s.id}')">Padam</button></td></tr>`).join("")}</table></div>`}
+function progressTable(){if(!db.students.length)return"<p class='muted'>Belum ada data.</p>";return`<div class="tablewrap"><table><tr><th>Nama</th><th>Kelas</th><th>Progress</th><th>Bintang</th><th>Cadangan</th></tr>${db.students.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.className)}</td><td>${percent(s)}%</td><td>${stars(s)}</td><td>${suggest(s)}</td></tr>`).join("")}</table></div>`}
+function classReport(){let groups={};db.students.forEach(s=>{let k=s.year+" - "+s.className;(groups[k]??=[]).push(percent(s))});return Object.keys(groups).map(k=>`<p><b>${esc(k)}</b>: Purata ${Math.round(groups[k].reduce((a,b)=>a+b,0)/groups[k].length)}%</p>`).join("")||"<p>Tiada data.</p>"}
+function murid(){
+let p=percent(user),lv=level(p);
+app.innerHTML=`<section class="hero"><h2>Hai, ${esc(user.name)}! 🌟</h2><p>Jom belajar Tatabahasa dan kumpul bintang.</p></section>
+<section class="grid g3" style="margin-top:16px">${stat("📈",p+"%","Progress")}${stat("⭐",stars(user),"Bintang")}${stat("🏅",lv,"Tahap")}</section>
+<section class="card" style="margin-top:16px"><h2>Progress Saya</h2><div class="bar"><div class="fill" style="width:${p}%"></div></div><p class="muted">${msg(p)}</p></section>
+<div class="tabs"><button class="tab on" onclick="mtab('topik',this)">Nota & Latihan</button><button class="tab" onclick="mtab('map',this)">Progress Map</button><button class="tab" onclick="mtab('badge',this)">Badge</button></div><section id="mpanel"></section>`;mtab("topik")}
+function mtab(t,b){tabOn(b);let list=topics[user.year];if(t=="topik")mpanel.innerHTML=`<section class="grid g3">${list.map(x=>topicCard(x)).join("")}</section>`;if(t=="map")mpanel.innerHTML=`<section class="card"><h2>Progress Map</h2>${list.map(x=>mapRow(x)).join("")}</section>`;if(t=="badge")mpanel.innerHTML=badges(user)}
+function topicCard(t){let d=done(user,t);let n=notes[t]||notes["Kata Nama Am"];return`<div class="card"><span class="badge ${d==3?'ok':'warn'}">${d}/3 tahap</span><h2>${esc(t)}</h2><p class="muted">${esc(n[1])}</p><button onclick="learn('${esc(t)}')">Mula Belajar</button></div>`}
+function learn(t){let n=notes[t]||notes["Kata Nama Am"];app.innerHTML=`<section class="card"><h2>${esc(t)}</h2><p class="notice"><b>Nota:</b> ${esc(n[0])}<br><b>${esc(n[1])}</b></p><h3>Pilih tahap latihan</h3><section class="grid g3"><button onclick="quiz('${esc(t)}','easy')">Easy 🌱</button><button class="green" onclick="quiz('${esc(t)}','medium')">Medium 🌼</button><button class="pink" onclick="quiz('${esc(t)}','hard')">Hard 🚀</button></section></section>`}
+function makeQ(t,d){let n=notes[t]||notes["Kata Nama Am"],correct=(n[1].match(/Contoh: ([^,.]+)/)||["","guru"])[1];let common=["buku","makan","cantik","di","dan","siapa","Wah","tidak","sekolah","kucing"];return[
+{q:"Pilih contoh yang betul untuk "+t+".",o:[correct,common[(t.length+1)%common.length],common[(t.length+3)%common.length]],a:0},
+{q:"Apakah fungsi "+t+"?",o:[n[0], "Menunjukkan nombor sahaja.", "Digunakan sebagai tanda baca sahaja."],a:0},
+{q:"Lengkapkan ayat dengan jawapan yang sesuai.",o:[correct, "?", "!"],a:0},
+{q:"Manakah pernyataan yang betul?",o:[n[0], "Semua perkataan mesti huruf besar.", "Ayat tidak perlukan makna."],a:0},
+{q:"Pilih jawapan paling sesuai.",o:[correct, "ABC", "123"],a:0}
+]}
+function quiz(t,d){let qs=makeQ(t,d);app.innerHTML=`<section class="card"><h2>${esc(t)} - ${d.toUpperCase()}</h2><form id="f">${qs.map((x,i)=>`<div class="q"><b>${i+1}. ${esc(x.q)}</b>${x.o.map((o,j)=>`<label class="opt"><input type="radio" name="q${i}" value="${j}"> ${esc(o)}</label>`).join("")}</div>`).join("")}<button>Semak Jawapan</button></form></section>`;f.onsubmit=e=>{e.preventDefault();let sc=0;qs.forEach((x,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`);if(v&&+v.value==x.a)sc++});let mark=Math.round(sc/qs.length*100);db.progress[user.id]??={};db.progress[user.id][t]??={};db.progress[user.id][t][d]=mark;save();alert("Markah: "+mark+"%. "+(mark>=60?"Hebat!":"Cuba lagi."));if(d=="hard"&&mark>=60)confetti();murid()}}
+function mapRow(t){let p=db.progress[user.id]?.[t]||{};return`<div class="maprow"><b>${esc(t)}</b><span class="dot ${p.easy>=60?'done':''}">Easy</span><span class="dot ${p.medium>=60?'done':''}">Med</span><span class="dot ${p.hard>=60?'done':''}">Hard</span></div>`}
+function done(s,t){let p=db.progress[s.id]?.[t]||{};return["easy","medium","hard"].filter(d=>p[d]>=60).length}
+function percent(s){let total=topics[s.year].length*3;if(!total)return 0;let ok=topics[s.year].reduce((a,t)=>a+done(s,t),0);return Math.round(ok/total*100)}
+function stars(s){return topics[s.year].reduce((a,t)=>a+done(s,t),0)}
+function allStars(){return db.students.reduce((a,s)=>a+stars(s),0)}
+function level(p){return p>=90?"Master Tatabahasa":p>=70?"Juara Ayat":p>=50?"Wira Kata":p>=25?"Bintang Bahasa":"Anak Tatabahasa"}
+function msg(p){return p>=100?"Tahniah! Semua topik selesai.":p>=60?"Bagus! Teruskan usaha.":"Jom siapkan lebih banyak latihan."}
+function suggest(s){let miss=topics[s.year].find(t=>done(s,t)<3);return miss?"Ulang kaji "+miss:"Tahniah, sangat baik!"}
+function topName(){if(!db.students.length)return"-";return [...db.students].sort((a,b)=>percent(b)-percent(a))[0].name}
+function notDone(){return db.students.filter(s=>percent(s)<100).length}
+function parent(){let p=percent(user);app.innerHTML=`<section class="hero"><h2>Progress Anak</h2><p>${esc(user.name)} - Tahun ${user.year} - ${esc(user.className)}</p></section><section class="grid g3" style="margin-top:16px">${stat("📈",p+"%","Progress")}${stat("⭐",stars(user),"Bintang")}${stat("🏅",level(p),"Tahap")}</section><section class="card" style="margin-top:16px"><h2>Cadangan Ibu Bapa</h2><p class="notice">${msg(p)} ${suggest(user)}.</p><h3>Progress Map</h3>${topics[user.year].map(t=>mapRow(t)).join("")}</section>`}
+function badges(s){let p=percent(s),arr=["🌱 Anak Tatabahasa"];if(p>=25)arr.push("⭐ Bintang Bahasa");if(p>=50)arr.push("🦸 Wira Kata");if(p>=70)arr.push("🏆 Juara Ayat");if(p>=90)arr.push("👑 Master Tatabahasa");let cert=p>=100?`<button onclick="cert()">Cetak Sijil</button>`:"";return`<section class="card"><h2>Badge Saya</h2><div class="grid g3">${arr.map(x=>`<div class="card" style="box-shadow:none;text-align:center;font-size:25px">${x}</div>`).join("")}</div><br>${cert}</section>`}
+function cert(){app.innerHTML=`<section class="cert"><h2>SIJIL PENCAPAIAN</h2><p>Dengan bangganya dianugerahkan kepada</p><div class="name">${esc(user.name)}</div><p>Tahun ${user.year} - ${esc(user.className)}</p><h3>Master Tatabahasa DEVAPP</h3><p>Tarikh: ${new Date().toLocaleDateString("ms-MY")}</p><button onclick="window.print()">Print / Download PDF</button></section>`}
+function csv(){let rows=[["Nama","Tahun","Kelas","Password","Progress","Bintang","Cadangan"],...db.students.map(s=>[s.name,s.year,s.className,s.pass,percent(s)+"%",stars(s),suggest(s)])];let text=rows.map(r=>r.map(x=>`"${String(x).replaceAll('"','""')}"`).join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv"}));a.download="DEVAPP_progress.csv";a.click()}
+function confetti(){for(let i=0;i<35;i++){let e=document.createElement("span");e.textContent=["⭐","🎉","🌟","💫"][i%4];e.style.position="fixed";e.style.left=Math.random()*100+"vw";e.style.top="-20px";e.style.fontSize="24px";e.style.zIndex=99;e.style.transition="1.4s";document.body.appendChild(e);setTimeout(()=>{e.style.top="105vh";e.style.transform="rotate(720deg)";e.style.opacity=0},20);setTimeout(()=>e.remove(),1600)}}
+home();
+if("serviceWorker"in navigator){navigator.serviceWorker.register("service-worker.js").catch(()=>{})}
+</script>
+</body>
+</html>
